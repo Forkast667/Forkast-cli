@@ -1,0 +1,61 @@
+name: Release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: macos-15
+            target: aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: Forkast-cli
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: Forkast-cli
+      # The engine must carry the same tag as the CLI release.
+      - uses: actions/checkout@v7
+        with:
+          repository: Forkast667/Forkast-engine
+          ref: ${{ github.ref_name }}
+          path: Forkast-engine
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup target add ${{ matrix.target }}
+      - run: cargo build --release --target ${{ matrix.target }}
+      - name: Package
+        run: |
+          bin=forkast
+          if [ "$RUNNER_OS" = Windows ]; then bin=forkast.exe; fi
+          archive=forkast-${{ matrix.target }}.tar.gz
+          tar -czf "$archive" -C "target/${{ matrix.target }}/release" "$bin"
+          if command -v sha256sum >/dev/null; then sha256sum "$archive" > "$archive.sha256";
+          else shasum -a 256 "$archive" > "$archive.sha256"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: Forkast-cli/forkast-${{ matrix.target }}.tar.gz*
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" forkast-* --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

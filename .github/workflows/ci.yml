@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Forkast-cli
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: Forkast-cli
+      # The engine is a path dependency and must sit next to this repository.
+      - uses: actions/checkout@v7
+        with:
+          repository: Forkast667/Forkast-engine
+          path: Forkast-engine
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            Forkast-cli/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Forkast-cli/Cargo.lock') }}
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo build --release
