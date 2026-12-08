@@ -1,0 +1,24 @@
+[package]
+name = "forkast-example-counter"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# Built against protocol 29 on purpose, so the same Wasm runs under both linked hosts.
+soroban-sdk = "=29.0.1"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+panic = "abort"
+codegen-units = 1
+lto = true
+strip = "symbols"
+
+# Not part of the CLI package.
+[workspace]
