@@ -1,5 +1,7 @@
 # forkast
 
+**Documentation:** <https://joseph-6.gitbook.io/forkast-documentation/>
+
 Replay a Soroban contract's real traffic against another protocol or proposed network settings, see
 every changed result and fee, and fail CI when it matters.
 
@@ -103,3 +105,13 @@ Never signs or submits. URLs are not printed. See [SECURITY.md](SECURITY.md).
 ## Contributing and license
 
 [CONTRIBUTING.md](CONTRIBUTING.md), [docs/wave-issues.md](docs/wave-issues.md). Apache-2.0.
+
+## Maintainers
+
+| GitHub |
+| --- |
+| [precious1joe](https://github.com/precious1joe) |
+
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Forkast667/Forkast-cli)](https://github.com/Forkast667/Forkast-cli/graphs/contributors)
